@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Minha sessão</title>
+  <meta name="claude:search" content="Rastreador de filmes e séries em português da Netflix, Prime Video, HBO Max, Paramount+ e Disney+. Marque o que já assistiu e anote temporada e episódio de cada série. Grade de cartazes coloridos com filtros e busca.">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-0: #03060c;
+      --bg-1: #071222;
+      --bg-grad: radial-gradient(1100px 520px at 50% -10%, rgba(14, 165, 233, .24), transparent 62%),
+                 linear-gradient(180deg, #050b14 0%, #03060c 58%, #020408 100%);
+      --card: rgba(11, 22, 38, .86);
+      --card-hover: rgba(16, 33, 58, .96);
+      --fg: #eef6ff;
+      --mut: #8da6c4;
+      --line: rgba(56, 189, 248, .18);
+      --line-strong: rgba(56, 189, 248, .42);
+      --acc: #0ea5e9;
+      --acc-2: #2563eb;
+      --acc-grad: linear-gradient(135deg, #38bdf8 0%, #0284c7 52%, #1d4ed8 100%);
+      --on: #03101d;
+      --ok: #34d399;
+      --shadow: 0 14px 34px rgba(0, 0, 0, .48);
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    :root[data-theme=light] {
+      color-scheme: light;
+      --bg-0: #eef5fc;
+      --bg-1: #dcebfa;
+      --bg-grad: radial-gradient(1000px 460px at 50% -10%, rgba(2, 132, 199, .18), transparent 65%),
+                 linear-gradient(180deg, #f4f9ff 0%, #e7f1fb 100%);
+      --card: rgba(255, 255, 255, .88);
+      --card-hover: #ffffff;
+      --fg: #071526;
+      --mut: #46617d;
+      --line: rgba(15, 23, 42, .14);
+      --line-strong: rgba(2, 132, 199, .45);
+      --on: #ffffff;
+      --ok: #059669;
+      --shadow: 0 10px 24px rgba(7, 21, 38, .08);
+    }
+
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--fg);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { max-width: 100%; }
+    [hidden]:not([hidden=until-found i]) { display: none !important; }
+
+    main { max-width: 1120px; margin: 0 auto; padding-block: 26px 56px; }
+
+    .hero {
+      padding: 20px 22px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(14, 165, 233, .14), rgba(6, 13, 24, .82) 55%, rgba(2, 5, 10, .95));
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 36px);
+      letter-spacing: -.03em;
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 55%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    :root[data-theme=light] h1 {
+      background: linear-gradient(90deg, #071526 0%, #0369a1 65%, #1d4ed8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    h2 {
+      font-size: 18px;
+      letter-spacing: -.015em;
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 99px;
+      background: var(--acc-grad);
+    }
+
+    .mut { color: var(--mut); font-size: 13px; margin: 4px 0 0; }
+
+    input, select, button {
+      font: inherit;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      max-width: 100%;
+      transition: border-color .16s ease, background-color .16s ease, transform .12s ease, box-shadow .16s ease;
+    }
+
+    input:hover, select:hover, button:hover { border-color: var(--line-strong); }
+    button { cursor: pointer; }
+    button:active { transform: scale(.98); }
+
+    button[aria-pressed=true], .primary {
+      background: var(--acc-grad);
+      border-color: transparent;
+      color: var(--on);
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, .28);
+    }
+
+    :focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    #q {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(5, 12, 24, .78);
+      border-color: var(--line);
+    }
+
+    :root[data-theme=light] #q { background: rgba(255, 255, 255, .92); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .chips button {
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      background: rgba(9, 20, 36, .72);
+    }
+    :root[data-theme=light] .chips button { background: rgba(255, 255, 255, .75); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      box-shadow: var(--shadow);
+      content-visibility: auto;
+      contain-intrinsic-size: 290px;
+      transition: transform .18s ease, border-color .18s ease, background-color .18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+      background: var(--card-hover);
+    }
+
+    .poster {
+      aspect-ratio: 4/3;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #f8fafc;
+      overflow-wrap: anywhere;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .poster small {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      opacity: .92;
+    }
+
+    .poster strong {
+      font-size: 17px;
+      line-height: 1.15;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, .55);
+    }
+
+    .body {
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .step { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--mut); }
+    .step div { display: flex; gap: 4px; }
+    .step input { flex: 1; min-width: 0; width: 100%; text-align: center; padding: 5px; }
+    .step button { padding: 5px 10px; font-weight: 700; }
+
+    .done { color: var(--ok); font-weight: 600; }
+
+    details {
+      margin-top: 32px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+
+    summary { cursor: pointer; font-weight: 600; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      body { background-attachment: scroll; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>Minha sessão</h1>
+    <p class="mut" id="resumo"></p>
+    <p class="mut" id="salvo" role="status">Carregando seu progresso…</p>
+    <input id="q" type="search" placeholder="Buscar filme ou série" aria-label="Buscar">
+    <div class="chips" id="f-p"></div>
+    <div class="chips" id="f-t"></div>
+    <div class="chips" id="f-s"></div>
+  </header>
+
+  <section id="cont" hidden>
+    <h2>Continuar assistindo</h2>
+    <div class="grid" id="g-cont"></div>
+  </section>
+
+  <h2 id="tit">Catálogo</h2>
+  <div class="grid" id="g"></div>
+  <p class="mut" id="vazio" hidden>Nada encontrado. Mude os filtros ou adicione o título abaixo.</p>
+
+  <details>
+    <summary>Adicionar um filme ou série</summary>
+    <form id="add">
+      <input id="a-n" required maxlength="80" placeholder="Nome" aria-label="Nome">
+      <select id="a-t" aria-label="Tipo">
+        <option value="f">Filme</option>
+        <option value="s">Série</option>
+      </select>
+      <select id="a-p" aria-label="Plataforma"></select>
+      <button class="primary">Adicionar</button>
+    </form>
+  </details>
+
+  <p class="mut">Seleção inicial de produções próprias de cada serviço, não o catálogo completo. A disponibilidade pode mudar.</p>
+</main>
+
+<script>
+const P={n:["Netflix","#7f1d24"],p:["Prime Video","#075985"],h:["HBO Max","#1e3a8a"],m:["Paramount+","#0369a1"],d:["Disney+","#0f4c81"]};
+const RAW={
+n:"s:Stranger Things,Wandinha,Round 6,The Crown,Dark,La Casa de Papel,Bridgerton,The Witcher,Ozark,Black Mirror,Cidade Invisível,Sintonia|f:O Irlandês,Roma,Não Olhe para Cima,Alerta Vermelho,Glass Onion,Nada de Novo no Front,A Sociedade da Neve,O Poço",
+p:"s:The Boys,Fallout,Reacher,Invencível,O Senhor dos Anéis: Os Anéis de Poder,Fleabag,Maravilhosa Sra. Maisel,A Roda do Tempo,Jack Ryan,Gen V,Dom|f:O Som do Silêncio,Manchester à Beira-Mar,Saltburn,Air,Matador de Aluguel,A Guerra do Amanhã",
+h:"s:Game of Thrones,A Casa do Dragão,The Last of Us,Succession,Euphoria,The White Lotus,Chernobyl,Sopranos,The Wire,True Detective,Pinguim|f:Duna,Barbie,Batman,Coringa,Matrix,O Senhor dos Anéis: A Sociedade do Anel",
+m:"s:Yellowjackets,1883,1923,Tulsa King,Halo,Star Trek: Strange New Worlds,Mayor of Kingstown,Dexter: Pecado Original,Landman,iCarly|f:Top Gun: Maverick,Sonic: O Filme,Um Lugar Silencioso,Forrest Gump,O Poderoso Chefão,Gladiador II",
+d:"s:The Mandalorian,Andor,Loki,WandaVision,Ahsoka,O Urso,Percy Jackson e os Olimpianos,Shōgun,Demolidor: Renascido,Bluey|f:Toy Story,O Rei Leão,Frozen,Encanto,Viva: A Vida é uma Festa,Vingadores: Ultimato,Pantera Negra,Divertida Mente 2,Moana,Up: Altas Aventuras"};
+const BASE=[];
+for(const [p,v] of Object.entries(RAW))for(const g of v.split("|")){const [t,l]=[g[0],g.slice(2)];for(const n of l.split(",")){BASE.push({id:p+t+"-"+n.normalize("NFD").replace(/[^a-zA-Z0-9]+/g,"-").toLowerCase(),n,p,t})}}
+const $=s=>document.querySelector(s),el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+let data={},F={p:"",t:"",s:""},save=async()=>{};
+const all=()=>BASE.concat(Object.entries(data).filter(([,d])=>d.custom&&P[d.custom.p]).map(([id,d])=>({id,...d.custom,mine:true})));
+const get=id=>({seen:false,watching:false,season:1,ep:1,...data[id]});
+function update(id,patch){data[id]={...get(id),...patch};render();save(id,data[id])}
+function card(x){
+  const d=get(x.id),poster=el("div",{className:"poster"},el("small",{textContent:P[x.p][0]+" · "+(x.t==="s"?"Série":"Filme")}),el("strong",{textContent:x.n}));
+  poster.style.background=`linear-gradient(155deg,${P[x.p][1]} 0%,#0b192c 58%,#040811 100%)`;
+  const body=el("div",{className:"body"});
+  const btn=(label,act,fn,props={})=>{const b=el("button",{type:"button",textContent:label,onclick:fn,...props});b.dataset.k=x.id+act;return b};
+  if(x.t==="s"){
+    for(const [key,label] of [["season","Temporada"],["ep","Episódio"]]){
+      const set=v=>update(x.id,{[key]:Math.max(1,Math.min(9999,Math.floor(v)||1)),watching:true,seen:false});
+      const inp=el("input",{type:"number",min:1,value:d[key],inputMode:"numeric",onchange:e=>set(+e.target.value)});
+      inp.setAttribute("aria-label",label+" de "+x.n);inp.dataset.k=x.id+key;
+      body.append(el("div",{className:"step"},el("span",{textContent:label}),el("div",{},
+        btn("−",key+"-",()=>set(d[key]-1),{ariaLabel:"Diminuir "+label}),inp,btn("+",key+"+",()=>set(d[key]+1),{ariaLabel:"Aumentar "+label}))));
+    }
+    if(!d.seen){const b=btn(d.watching?"Assistindo":"Comecei a ver","w",()=>update(x.id,{watching:!d.watching}));b.setAttribute("aria-pressed",d.watching);body.append(b)}
+  }
+  const s=btn(d.seen?"✓ Já assisti":(x.t==="s"?"Terminei a série":"Marcar como visto"),"v",()=>update(x.id,{seen:!d.seen,watching:false}));
+  s.setAttribute("aria-pressed",d.seen);body.append(s);
+  if(x.mine)body.append(btn("Remover","r",e=>{const b=e.currentTarget;if(b.textContent==="Remover"){b.textContent="Confirmar remoção";return}delete data[x.id];render();save(x.id,null)}));
+  return el("article",{className:"card"},poster,body);
+}
+function render(){
+  const k=document.activeElement?.dataset?.k,where=document.activeElement?.closest(".grid")?.id;
+  const q=$("#q").value.trim().toLowerCase(),items=all();
+  const list=items.filter(x=>{const d=get(x.id);return(!F.p||x.p===F.p)&&(!F.t||x.t===F.t)&&x.n.toLowerCase().includes(q)&&(!F.s||(F.s==="v"?d.seen:F.s==="a"?d.watching:!d.seen&&!d.watching))});
+  $("#g").replaceChildren(...list.map(card));
+  const cont=items.filter(x=>x.t==="s"&&get(x.id).watching);
+  $("#cont").hidden=!cont.length;$("#g-cont").replaceChildren(...cont.map(card));
+  $("#vazio").hidden=!!list.length;$("#tit").textContent="Catálogo ("+list.length+")";
+  $("#resumo").textContent=`${items.filter(x=>get(x.id).seen).length} vistos · ${cont.length} séries em andamento`;
+  if(k&&where)[...document.querySelectorAll("#"+where+" [data-k]")].find(e=>e.dataset.k===k)?.focus({preventScroll:true});
+}
+function chips(box,key,opts){for(const [v,l] of opts){const b=el("button",{type:"button",textContent:l,onclick(){F[key]=v;[...$(box).children].forEach(c=>c.setAttribute("aria-pressed",c===b));render()}});b.setAttribute("aria-pressed",!v);$(box).append(b)}}
+chips("#f-p","p",[["","Todas"],...Object.entries(P).map(([k,v])=>[k,v[0]])]);
+chips("#f-t","t",[["","Filmes e séries"],["f","Filmes"],["s","Séries"]]);
+chips("#f-s","s",[["","Qualquer status"],["a","Assistindo"],["v","Já vi"],["n","Não vi"]]);
+for(const [k,v] of Object.entries(P))$("#a-p").append(new Option(v[0],k));
+$("#q").oninput=render;
+$("#add").onsubmit=e=>{e.preventDefault();const n=$("#a-n").value.trim();if(!n)return;update("x-"+Date.now(),{custom:{n,t:$("#a-t").value,p:$("#a-p").value}});e.target.reset()};
+const status=t=>$("#salvo").textContent=t;
+const OK="Progresso salvo automaticamente.",ERR="Não foi possível salvar a última mudança. Tente de novo.";
+function local(){
+  try{data=JSON.parse(localStorage.getItem("sessao"))||{}}catch{}
+  save=async()=>{try{localStorage.setItem("sessao",JSON.stringify(data));status("Salvo só neste navegador.")}catch{status(ERR)}};
+  status("Salvo só neste navegador.");render();
+}
+async function start(){
+  render();
+  if(window.claude?.use){
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    const uid=db&&user?await user.id():null;
+    if(!uid)return local();
+    const col=db.collection("data/users/"+uid),queue={},early={...data};
+    save=(id,v)=>{queue[id]=(queue[id]||Promise.resolve()).then(()=>v?col.doc(id).set(v):col.doc(id).delete()).then(()=>status(OK),()=>status(ERR))};
+    col.onSnapshot(snap=>{data=Object.fromEntries(snap.docs.map(d=>[d.id,{...d.data()}]));status(OK);render()},()=>status("Não foi possível carregar o progresso. Recarregue a página."));
+    for(const [id,v] of Object.entries(early))save(id,v);
+    return;
+  }
+  try{
+    const r=await fetch("api/progresso");if(!r.ok)throw 0;data=await r.json();
+    let q=Promise.resolve();
+    save=(id,v)=>{q=q.then(()=>fetch("api/progresso/"+encodeURIComponent(id),v?{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)}:{method:"DELETE"})).then(r=>status(r.ok?OK:ERR),()=>status(ERR))};
+    status(OK);render();
+  }catch{local()}
+}
+start();
+</script>
+</body>
+</html>
